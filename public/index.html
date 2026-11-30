@@ -808,6 +808,7 @@ let ME = null;            // {email, nome, vend, papel} vindo da tabela equipe
 let BASE = [], REF = 'Out/26';
 let LEADS = [], UPLOADS = [], CONTATOS = [], TAREFAS = [], EXTRA = {}, METAS = {};
 let CL = [], BYID = {};   // clientes derivados
+let DATAM = 0;            // último mês com vendas carregadas
 let DB = null, CANW = true, DBSTATE = 'loading';
 const isAdmin = () => !!ME && ME.papel === 'admin';
 const myV = () => ME ? (ME.vend || 'Jonas') : null;
@@ -819,7 +820,10 @@ function cicloFrom(months) {
   return g <= 1.5 ? 1 : g <= 2.5 ? 2 : g <= 4 ? 3 : g <= 7 ? 6 : 12;
 }
 function derive() {
-  const cur = CURM(), refI = mIdx(REF);
+  /* situação calculada até o último mês com vendas carregadas (não pelo calendário):
+     quem ainda não teve as vendas do mês importadas não aparece como atrasado por isso */
+  const refI = mIdx(REF), cur = Math.max(refI, ...UPLOADS.map(u => u.mi));
+  DATAM = cur;
   const sales = new Map();
   UPLOADS.forEach(u => (u.linhas || []).forEach(l => {
     const k = norm(l.n); let s = sales.get(k); if (!s) sales.set(k, s = {n:l.n, m:new Map(), p:{}});
@@ -833,7 +837,9 @@ function derive() {
     const newM = s ? [...s.m].filter(([mi]) => mi > refI) : [];
     newM.forEach(([mi, v]) => hist.push({mi, v}));
     const r = b.r + sum(newM, x => x[1]), mc = b.mc + newM.length;
-    const last = Math.max(mIdx(b.uc), ...newM.map(x => x[0]));
+    /* meses sem comprar: usa o valor da base no mês de referência (m) e soma o tempo passado; se comprou depois, conta da compra */
+    const msRef = typeof b.m === 'number' ? b.m : refI - mIdx(b.uc);
+    const last = newM.length ? Math.max(...newM.map(x => x[0])) : refI - msRef;
     const prods = s ? [...Object.keys(s.p), ...b.p].filter((p, j, a) => a.indexOf(p) === j).slice(0, 3) : b.p;
     out.push({id:'b' + i, tipo:'base', n:b.n, r, mc, tk:Math.round(r / Math.max(1, mc)), ci:b.ci, f:b.f, ant:b.ant, p:prods, hist, last, firstUC:mIdx(b.uc), ucBase:mIdx(b.uc)});
   });
@@ -1039,7 +1045,7 @@ V.clientes = () => {
   const base = isAdmin() ? CL : CL.filter(c => c.dono === myV());
   const cnt = st => base.filter(c => st === 'fria' ? c.fria : c.st === st && !c.fria).length;
   const canLead = isAdmin() || myV() === 'Jessica';
-  return head(isAdmin() ? 'Clientes' : 'Meus clientes', isAdmin() ? `${CL.length} clientes · dono definido pela regra da carteira ou por transferência` : `${base.length} clientes na sua carteira`, canLead ? `<button class="btn red" type="button" id="new-lead" ${CANW && DB ? '' : 'disabled'}>${ic('user')}Novo lead</button>` : '')
+  return head(isAdmin() ? 'Clientes' : 'Meus clientes', (isAdmin() ? `${CL.length} clientes · dono definido pela regra da carteira ou por transferência` : `${base.length} clientes na sua carteira`) + (DATAM ? ` · situação com vendas até ${mLab(DATAM)}` : ''), canLead ? `<button class="btn red" type="button" id="new-lead" ${CANW && DB ? '' : 'disabled'}>${ic('user')}Novo lead</button>` : '')
   + `<div class="stf" id="stf">${[['', 'Todos', base.length], ['ativo', 'Ativos', cnt('ativo')], ['atencao', 'Atenção', cnt('atencao')], ['inativo', 'Inativos', cnt('inativo')], ['fria', 'Base fria', cnt('fria')], ['lead', 'Leads', cnt('lead')]].filter(x => x[0] === '' || x[2]).map(([v, l, n]) => `<button type="button" data-v="${v}" class="${KS.st === v ? 'on' : ''}"><span class="dot d-${v === 'fria' ? 'inativo' : v === 'lead' ? 'all' : v || 'all'}"></span>${l} <b>${n}</b></button>`).join('')}</div>
   <div class="bar">${isAdmin() ? vendSel('c-v', KS.vend, true) : ''}<div class="search">${ic('search')}<input class="fld" id="c-q" type="search" placeholder="Buscar cliente" value="${esc(KS.q)}"></div><span class="sp"></span><span class="count" id="c-cnt"></span></div><div id="c-tab"></div>`;
 };
