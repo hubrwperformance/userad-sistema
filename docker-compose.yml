@@ -6,11 +6,19 @@ services:
       - userad_dados:/data
     labels:
       - traefik.enable=true
-      - traefik.http.routers.userad.rule=Host(`userad.reswedigital.com.br`)
+      - traefik.http.services.userad.loadbalancer.server.port=3000
+      # endereço da Hostinger (já funciona)
+      - traefik.http.routers.userad.rule=Host(`userad.srv2188891.hstgr.cloud`)
       - traefik.http.routers.userad.entrypoints=websecure
       - traefik.http.routers.userad.tls.certresolver=letsencrypt
-      - traefik.http.services.userad.loadbalancer.server.port=3000
-      - traefik.http.routers.userad-http.rule=Host(`userad.reswedigital.com.br`)
+      - traefik.http.routers.userad.service=userad
+      # endereço da Reswe (funciona quando o DNS userad.reswedigital.com.br apontar para o VPS)
+      - traefik.http.routers.userad-rw.rule=Host(`userad.reswedigital.com.br`)
+      - traefik.http.routers.userad-rw.entrypoints=websecure
+      - traefik.http.routers.userad-rw.tls.certresolver=letsencrypt
+      - traefik.http.routers.userad-rw.service=userad
+      # http -> https
+      - traefik.http.routers.userad-http.rule=Host(`userad.srv2188891.hstgr.cloud`) || Host(`userad.reswedigital.com.br`)
       - traefik.http.routers.userad-http.entrypoints=web
       - traefik.http.routers.userad-http.middlewares=userad-https
       - traefik.http.middlewares.userad-https.redirectscheme.scheme=https

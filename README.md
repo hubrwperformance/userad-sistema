@@ -12,7 +12,7 @@ Nenhum dado de cliente fica neste repositório. A base de clientes é enviada pe
 ## Instalação na Hostinger (VPS com Docker + Traefik)
 
 1. hPanel → VPS → Gerenciador Docker → Compor → cole o `docker-compose.yml` e implante com o nome `userad`.
-2. DNS: registro **A** `userad` → IP do VPS.
+2. Endereço: já funciona em `https://userad.srv2188891.hstgr.cloud`. Para usar `userad.reswedigital.com.br`, crie no DNS do domínio (Cloudflare) um registro **A** `userad` → IP do VPS, com o proxy desligado (nuvem cinza).
 3. Abra `https://userad.reswedigital.com.br`. O primeiro acesso cria o login do gestor.
 4. Em **Importar vendas**, envie `clientes.json`. Em **Equipe e acessos**, crie os vendedores.
 
