@@ -18,7 +18,7 @@ Nenhum dado de cliente fica neste repositório. A base de clientes é enviada pe
 
 ## Atualizar
 
-Depois de enviar mudanças para o GitHub: Gerenciador Docker → `userad` → reimplantar (recria a imagem a partir da branch `main`). Os dados ficam no volume e não se perdem.
+O contêiner baixa a versão mais nova da branch `main` toda vez que inicia. Depois de enviar mudanças para o GitHub: Gerenciador Docker → `userad` → Ações → **Reiniciar**. Os dados ficam no volume e não se perdem.
 
 ## Backup
 
