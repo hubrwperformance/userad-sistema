@@ -23,4 +23,7 @@ services:
       - traefik.http.routers.userad-http.middlewares=userad-https
       - traefik.http.middlewares.userad-https.redirectscheme.scheme=https
 volumes:
+  # volume criado na primeira instalação (projeto "userad"); reaproveitado para não perder dados
   userad_dados:
+    external: true
+    name: userad_userad_dados
