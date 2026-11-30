@@ -1,0 +1,117 @@
+<div class="pol">
+  <div class="card">
+    <div class="pol-h"><b>1</b><h2>Ciclo de vendas</h2></div>
+    <p class="pol-intro">O ciclo é classificado automaticamente pela frequência histórica de compra. O sistema acompanha cada cliente e atualiza o status conforme o tempo sem comprar.</p>
+    <div class="cyc">
+      <div><b>Mensal</b><span>30</span><small>dias · compra todo mês</small></div>
+      <div><b>Bimestral</b><span>60</span><small>dias · a cada 2 meses</small></div>
+      <div><b>Trimestral</b><span>90</span><small>dias · a cada 3 meses</small></div>
+      <div><b>Semestral</b><span>180</span><small>dias · a cada 6 meses</small></div>
+      <div><b>Anual</b><span>365</span><small>dias · 1 a 2 vezes por ano</small></div>
+    </div>
+    <div class="hint" style="margin:0">
+      <div style="font-weight:700;color:var(--ink);margin-bottom:10px">Regra de status automático</div>
+      <div class="rules">
+        <div><span class="tag ativo">Ativo</span>Dentro do ciclo esperado: seguir o fluxo normal de relacionamento.</div>
+        <div><span class="tag atencao">Atenção</span><span>Passou <b>1 mês</b> além do ciclo: <b>contato obrigatório no mesmo dia</b>.</span></div>
+        <div><span class="tag inativo">Inativo</span><span>Passou <b>2 meses ou mais</b> além do ciclo: entra no <b>protocolo de reativação</b>.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>2</b><h2>Prioridade de contato</h2></div>
+    <p class="pol-intro">Todo dia, ao abrir o sistema, o vendedor segue esta ordem. Só passa para a próxima prioridade depois de concluir a anterior.</p>
+    <div class="prio">
+      <div style="--pc:var(--bad);--pb:var(--bad-bg)"><h3>Prioridade 1 · Atenção <em>Mesmo dia</em></h3><p>Clientes que passaram do próprio ciclo. Ordenar pela <b>maior receita histórica</b>.<br><b>Ação:</b> ligação ou WhatsApp com abordagem personalizada ao produto e à frequência do cliente. Nada de mensagem genérica.</p></div>
+      <div style="--pc:#c2560c;--pb:#fdf0e6"><h3>Prioridade 2 · Inativos de alto valor (R$ 5 mil+) <em>Semanal</em></h3><p>Clientes inativos com receita histórica acima de R$ 5.000.<br><b>Ação:</b> campanha personalizada, oferta exclusiva ou condição diferenciada. Mínimo de 1 tentativa por semana.</p></div>
+      <div style="--pc:var(--warn);--pb:var(--warn-bg)"><h3>Prioridade 3 · Inativos de médio valor (R$ 1,5 mil a R$ 5 mil) <em>5 por dia</em></h3><p>Trabalhar em blocos de 5 por dia, sempre do maior para o menor ticket.<br><b>Ação:</b> WhatsApp apresentando novidade, lookbook ou condição especial.</p></div>
+      <div style="--pc:var(--ok);--pb:var(--ok-bg)"><h3>Prioridade 4 · Base ativa <em>No ciclo</em></h3><p>Manutenção de relacionamento, sem necessidade de contato diário.<br><b>Ação:</b> check-in dentro do ciclo para antecipar o pedido e manter o cliente aquecido.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>3</b><h2>Reunião semanal</h2></div>
+    <p class="pol-intro">Pauta fixa, sempre na mesma ordem.</p>
+    <div class="meet"><div><b>Toda segunda-feira, 08h30</b><small>Até 30 minutos, presença obrigatória do vendedor e do gestor</small></div></div>
+    <div class="steps">
+      <div><i>1</i><div><b>Números da semana anterior <span>· 5 min</span></b><p>Contatos feitos contra a lista, faturamento realizado contra a previsão e conversões de reativação.</p></div></div>
+      <div><i>2</i><div><b>Situação da base <span>· 10 min</span></b><p>Clientes em atenção na semana, inativos de alto valor em andamento e clientes sumidos que merecem olhar do gestor.</p></div></div>
+      <div><i>3</i><div><b>Passagem de tarefas <span>· 10 min</span></b><p>O gestor entrega a lista priorizada ao vendedor, define a meta de contatos e reativações, e o vendedor confirma no UseRAD.</p></div></div>
+      <div><i>4</i><div><b>Bloqueios e oportunidades <span>· 5 min</span></b><p>Pedidos de prazo ou condição especial, reclamações e oportunidades de upsell em clientes ativos.</p></div></div>
+    </div>
+    <div class="rule-box"><b>Regra:</b> a reunião não avança sem que o vendedor tenha aberto o UseRAD e confirmado a situação da base.</div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>4</b><h2>Qualificação de cliente</h2></div>
+    <p class="pol-intro">Um novo contato só entra na base como cliente ativo depois de passar por estas quatro etapas.</p>
+    <div class="qual">
+      <div><h3><i>1</i>Identificação</h3><ul><li>Nome completo ou razão social</li><li>CPF ou CNPJ</li><li>Cidade e estado</li><li>Canal de entrada (WhatsApp, indicação, feira)</li></ul></div>
+      <div><h3><i>2</i>Qualificação mínima</h3><ul><li>Revende ou é consumo próprio?</li><li>Qual produto compra habitualmente?</li><li>Volume médio por pedido?</li><li>Já tem fornecedor parecido?</li></ul></div>
+      <div><h3><i>3</i>Classificação inicial</h3><p>Com o primeiro pedido, o cliente entra com ciclo provisório:<br><b>1 pedido</b>: anual, até o segundo pedido.<br><b>2 pedidos em menos de 60 dias</b>: reclassificado automaticamente.</p></div>
+      <div><h3><i>4</i>Ativação</h3><p>Depois da primeira compra, o vendedor define a frequência esperada e o cliente entra no acompanhamento do UseRAD.<br><b style="color:var(--bad)">Desclassificação:</b> sem compra há 18 meses ou mais e ticket abaixo de R$ 500 vai para a base fria.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>5</b><h2>Perfis de cliente: atacado e varejo</h2></div>
+    <p class="pol-intro">A base tem perfis misturados. Use estes critérios para identificar e segmentar cada cliente.</p>
+    <div class="signs"><b>Sinais de que o cliente não é atacadista</b><div class="tags"><span>Ticket médio abaixo de R$ 200</span><span>Pedidos de 1 a 3 peças</span><span>Pessoa física sem CNPJ</span><span>Cidade fora das praças de atacado</span></div></div>
+    <div class="tw" style="box-shadow:none;border:1px solid var(--line)"><div class="tscroll"><table>
+      <thead><tr><th>Perfil</th><th>Ticket por pedido</th><th>Atendimento</th><th>Canal</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag ativo">Atacado A</span></td><td>Acima de R$ 800</td><td>Prioritário, atendimento dedicado</td><td>WhatsApp e ligação</td></tr>
+        <tr><td><span class="tag v-Yuri">Atacado B</span></td><td>R$ 300 a R$ 800</td><td>Padrão</td><td>WhatsApp</td></tr>
+        <tr><td><span class="tag atencao">Varejo</span></td><td>Abaixo de R$ 300</td><td>Redirecionar para o canal de varejo</td><td>Canal próprio</td></tr>
+        <tr><td><span class="tag inativo">Base fria</span></td><td>Qualquer</td><td>Sem compra há 18 meses ou mais, campanha pontual</td><td>Campanha eventual</td></tr>
+      </tbody>
+    </table></div></div>
+    <div class="rule-box"><b>Próximo passo:</b> criar no UseRAD um campo de segmentação com os rótulos Atacado A, Atacado B e Varejo para separar os resultados por perfil.</div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>6</b><h2>Relatório diário de vendas</h2></div>
+    <p class="pol-intro">Todo dia de trabalho, ao fim do expediente, o vendedor envia o resumo do dia neste formato. Os campos ficam sempre na mesma ordem, mesmo quando o valor for zero.</p>
+    <div class="rep-grid">
+      <div>
+        <div class="rep-lbl">Modelo</div>
+        <pre class="rep-pre" id="rep-modelo">📋 RESUMO DO DIA - USE RAD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DD/MM/AAAA
+
+💰 VENDAS
+├ Carteira: R$
+├ Leads Novos: R$
+💵 FATURAMENTO TOTAL: R$
+
+💰 RELATÓRIO DO FUNIL
+├ OPORTUNIDADES REAL:
+├ ORÇAMENTOS ENVIADOS:</pre>
+        <button class="btn sm" type="button" data-copy="rep-modelo" style="margin-top:8px">Copiar modelo</button>
+      </div>
+      <div>
+        <div class="rep-lbl">O que vai em cada campo</div>
+        <div class="rules" style="gap:10px">
+          <div><span class="tag" style="min-width:150px">Carteira</span><span>Valor vendido no dia para clientes que já estão na base.</span></div>
+          <div><span class="tag" style="min-width:150px">Leads Novos</span><span>Valor vendido no dia para clientes na primeira compra.</span></div>
+          <div><span class="tag" style="min-width:150px">Faturamento total</span><span>Carteira + Leads Novos.</span></div>
+          <div><span class="tag" style="min-width:150px">Oportunidades real</span><span>Quantidade de conversas com intenção real de compra no dia.</span></div>
+          <div><span class="tag" style="min-width:150px">Orçamentos enviados</span><span>Quantidade de orçamentos ou pedidos enviados ao cliente no dia.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rep-fill">
+      <div class="rep-lbl">Preencher o relatório do dia</div>
+      <div class="rep-form">
+        <label>Data<input class="fld" id="rp-data" type="date"></label>
+        <label>Carteira (R$)<input class="fld" id="rp-cart" inputmode="decimal" placeholder="0,00"></label>
+        <label>Leads novos (R$)<input class="fld" id="rp-lead" inputmode="decimal" placeholder="0,00"></label>
+        <label>Oportunidades reais<input class="fld" id="rp-opor" inputmode="numeric" placeholder="0"></label>
+        <label>Orçamentos enviados<input class="fld" id="rp-orc" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <pre class="rep-pre" id="rep-saida"></pre>
+      <button class="btn pri sm" type="button" data-copy="rep-saida" style="margin-top:8px">Copiar relatório</button>
+    </div>
+  </div>
+</div>

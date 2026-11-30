@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>UseRAD Comercial</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: sistema interno de vendas
+   IDEA a mesa do vendedor na UseRAD: agenda do dia, ficha do cliente, registro de cada ligação
+   PICTURE a agenda do dia com cartões de ligação e o painel da equipe
+   COLOUR branco, tinta preta, vermelho reswe; Yuri azul, Alan grafite, Jessica roxo
+   TYPE Inter 800 + Inter
+   LAYOUT barra lateral preta e conteúdo em coluna; no celular, menu recolhido */
+/*__CSS__*/
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="login-box">
+    <img class="login-logo" src="__LOGO__" alt="reswe">
+    <h1 id="login-h">UseRAD</h1>
+    <p id="login-p">Sistema comercial · agenda, ligações e carteira</p>
+    <div id="lg-nome-w" hidden><label for="lg-nome">Seu nome</label><input id="lg-nome" autocomplete="name" placeholder="Nome"></div>
+    <label for="lg-e">E-mail</label>
+    <input id="lg-e" type="email" autocomplete="username" placeholder="seu@email.com">
+    <label for="pwd">Senha</label>
+    <input id="pwd" type="password" autocomplete="current-password" placeholder="Digite a senha">
+    <button id="login-btn" type="button">Entrar</button>
+    <div class="login-err" id="login-err" role="alert"></div>
+  </div>
+  <div class="login-foot">Reswe Digital · 2026</div>
+</div>
+
+<aside class="side" id="side">
+  <div class="side-brand"><img src="__LOGO__" alt="reswe"><span>UseRAD · sistema comercial</span></div>
+  <nav class="side-nav" id="nav"></nav>
+  <div class="who-chip" id="me"></div>
+  <div class="side-foot"><div><b>Reswe Digital</b>Base de clientes até __REF__</div><div style="display:flex;gap:6px"><button type="button" id="chpw">Senha</button><button type="button" id="logout">Sair</button></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
+  <div class="mtop"><img src="__LOGO__" alt="reswe"><button type="button" id="burger" aria-label="Abrir menu"></button></div>
+  <div class="wrap" id="view"></div>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer">
+  <div class="dw-h"><h2 id="dw-name">—</h2><div class="tags" id="dw-tags"></div><button class="x" type="button" data-close="drawer" aria-label="Fechar"></button></div>
+  <div class="dw-b" id="dw-body"></div>
+</aside>
+
+<div class="modal" id="m-call"><div class="mbox sm">
+  <div class="m-h"><h2 id="mc-title">Registrar ligação</h2><p id="mc-sub"></p><button class="x" type="button" data-close="m-call" aria-label="Fechar"></button></div>
+  <div class="m-b" id="mc-body"></div>
+  <div class="m-f"><button class="btn" type="button" data-close="m-call">Cancelar</button><button class="btn pri" type="button" id="mc-ok">Salvar ligação</button></div>
+</div></div>
+
+<div class="modal" id="m-rs"><div class="mbox sm">
+  <div class="m-h"><h2>Remarcar ligação</h2><button class="x" type="button" data-close="m-rs" aria-label="Fechar"></button></div>
+  <div class="m-b"><div class="nx"><div><label class="fl" for="rs-d">Nova data</label><input class="fld w100" type="date" id="rs-d"></div><div><label class="fl" for="rs-n">O que fazer</label><input class="fld w100" id="rs-n"></div></div></div>
+  <div class="m-f"><button class="btn" type="button" data-close="m-rs">Cancelar</button><button class="btn pri" type="button" id="rs-ok">Remarcar</button></div>
+</div></div>
+
+<div class="modal" id="m-lead"><div class="mbox sm">
+  <div class="m-h"><h2>Novo lead</h2><p>Entra na carteira da Jessica até a primeira compra</p><button class="x" type="button" data-close="m-lead" aria-label="Fechar"></button></div>
+  <div class="m-b">
+    <div class="fgrp"><label class="fl" for="nl-n">Nome ou razão social</label><input class="fld w100" id="nl-n"></div>
+    <div class="nx" style="background:none;padding:0;margin-bottom:14px"><div><label class="fl" for="nl-t">Telefone</label><input class="fld w100" id="nl-t" inputmode="tel"></div><div><label class="fl" for="nl-c">Canal de entrada</label><select class="fld w100" id="nl-c"></select></div></div>
+    <div class="fgrp"><label class="fl" for="nl-o">Observações</label><textarea class="fld w100" id="nl-o" placeholder="Revende ou consumo próprio, produto de interesse, cidade"></textarea></div>
+    <div class="err" id="nl-err"></div>
+  </div>
+  <div class="m-f"><button class="btn" type="button" data-close="m-lead">Cancelar</button><button class="btn pri" type="button" id="nl-ok">Cadastrar lead</button></div>
+</div></div>
+
+<div class="modal" id="m-pw"><div class="mbox sm">
+  <div class="m-h"><h2>Trocar minha senha</h2><p>Mínimo de 8 caracteres</p><button class="x" type="button" data-close="m-pw" aria-label="Fechar"></button></div>
+  <div class="m-b"><div class="fgrp"><label class="fl" for="pw0">Senha atual</label><input class="fld w100" type="password" id="pw0" autocomplete="current-password"></div><div class="fgrp"><label class="fl" for="pw1">Nova senha</label><input class="fld w100" type="password" id="pw1" autocomplete="new-password"></div>
+  <div class="fgrp"><label class="fl" for="pw2">Repita a nova senha</label><input class="fld w100" type="password" id="pw2" autocomplete="new-password"></div><div class="err" id="pw-err"></div></div>
+  <div class="m-f"><button class="btn" type="button" data-close="m-pw">Cancelar</button><button class="btn pri" type="button" id="pw-ok">Salvar senha</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<template id="tpl-politica">
+/*__POLITICA__*/
+</template>
+<script src="adapter.js"></script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

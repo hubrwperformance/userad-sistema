@@ -1,0 +1,18 @@
+services:
+  userad:
+    build: https://github.com/hubrwperformance/userad-sistema.git#main
+    restart: unless-stopped
+    volumes:
+      - userad_dados:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.userad.rule=Host(`userad.reswedigital.com.br`)
+      - traefik.http.routers.userad.entrypoints=websecure
+      - traefik.http.routers.userad.tls.certresolver=letsencrypt
+      - traefik.http.services.userad.loadbalancer.server.port=3000
+      - traefik.http.routers.userad-http.rule=Host(`userad.reswedigital.com.br`)
+      - traefik.http.routers.userad-http.entrypoints=web
+      - traefik.http.routers.userad-http.middlewares=userad-https
+      - traefik.http.middlewares.userad-https.redirectscheme.scheme=https
+volumes:
+  userad_dados:
