@@ -9,5 +9,6 @@ out = (open('shell.html').read().replace('/*__CSS__*/', css).replace('/*__POLITI
 os.makedirs('public', exist_ok=True)
 open('public/index.html', 'w').write(out)
 shutil.copy('adapter.js', 'public/adapter.js')
+shutil.copy('carteira.js', 'public/carteira.js')
 shutil.copy(S + 'favicon.png', 'public/favicon.png')
 print('public/index.html', len(out))

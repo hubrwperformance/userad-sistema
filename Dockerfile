@@ -1,7 +1,7 @@
 FROM node:22-alpine
 RUN apk add --no-cache git
 WORKDIR /app
-COPY server.js /app/base/server.js
+COPY server.js carteira.js /app/base/
 COPY public /app/base/public
 COPY start.sh /app/start.sh
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data NODE_NO_WARNINGS=1

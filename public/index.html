@@ -541,6 +541,32 @@ textarea.fld{height:110px}
 .empty b{color:inherit}
 @media (max-width:900px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.vcol{grid-template-columns:1fr}.rgrid{grid-template-columns:1fr 1fr}.nx{grid-template-columns:1fr}}
 @media (max-width:600px){.hide-s{display:none}th,td{padding:8px 8px}}
+/* calendário */
+.mnav{display:flex;align-items:center;gap:10px}.mnav b{font-size:14px;min-width:150px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cw{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:0 4px 2px}
+.cd{min-height:88px;background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cd:hover{border-color:#bdbdbd}
+.cd.out{visibility:hidden}
+.cd.off{background:#f6f6f6;color:var(--mut2)}
+.cd.hj{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.cd.sel{background:#161616;color:#fff;border-color:#161616}
+.cd.sel .cd-s,.cd.sel .cd-t{color:#fff}
+.cd-n{font-weight:800;font-size:14px}
+.cd-t{font-size:12px;font-weight:600;color:var(--ink2)}
+.cd-o{font-size:11px}
+.cd-s{font-size:11.5px;font-weight:600;color:var(--mut)}
+.cd-s.ok{color:var(--ok)}.cd-s.bad{color:var(--bad)}
+.cd.sel .cd-s.bad{color:#ff8a85}.cd.sel .cd-s.ok{color:#7fe0ad}
+.gen{margin-bottom:18px}
+.gen summary{cursor:pointer;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.gen summary::-webkit-details-marker{display:none}
+.gen summary span{font-size:12.5px;color:var(--mut)}
+.gen[open] summary{margin-bottom:14px}
+.gen-g{display:grid;grid-template-columns:220px 160px;gap:12px}
+.gen-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gen-p{font-size:12.5px;color:var(--mut);line-height:1.55;margin:12px 0}
+@media (max-width:900px){.cal{gap:3px}.cd{min-height:64px;padding:5px;border-radius:7px}.cd-t,.cd-s{font-size:10.5px}.cd-o{display:none}.cw{font-size:10px;padding:0 2px}.gen-g,.gen-g3{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -731,6 +757,7 @@ DD/MM/AAAA
 </div>
 
 </template>
+<script src="carteira.js"></script>
 <script src="adapter.js"></script>
 <script>
 'use strict';
@@ -806,7 +833,7 @@ const stTag = c => c.fria ? '<span class="tag inativo"><span class="dot d-inativ
 /* ═══════════ ESTADO ═══════════ */
 let ME = null;            // {email, nome, vend, papel} vindo da tabela equipe
 let BASE = [], REF = 'Out/26';
-let LEADS = [], UPLOADS = [], CONTATOS = [], TAREFAS = [], EXTRA = {}, METAS = {};
+let LEADS = [], UPLOADS = [], CONTATOS = [], TAREFAS = [], EXTRA = {}, METAS = {}, CFG = {};
 let CL = [], BYID = {};   // clientes derivados
 let DATAM = 0;            // último mês com vendas carregadas
 let DB = null, CANW = true, DBSTATE = 'loading';
@@ -814,57 +841,9 @@ const isAdmin = () => !!ME && ME.papel === 'admin';
 const myV = () => ME ? (ME.vend || 'Jonas') : null;
 
 /* ═══════════ DERIVAÇÃO ═══════════ */
-function cicloFrom(months) {
-  if (months.length < 2) return 12;
-  const g = (months[months.length - 1] - months[0]) / (months.length - 1);
-  return g <= 1.5 ? 1 : g <= 2.5 ? 2 : g <= 4 ? 3 : g <= 7 ? 6 : 12;
-}
 function derive() {
-  /* situação calculada até o último mês com vendas carregadas (não pelo calendário):
-     quem ainda não teve as vendas do mês importadas não aparece como atrasado por isso */
-  const refI = mIdx(REF), cur = Math.max(refI, ...UPLOADS.map(u => u.mi));
-  DATAM = cur;
-  const sales = new Map();
-  UPLOADS.forEach(u => (u.linhas || []).forEach(l => {
-    const k = norm(l.n); let s = sales.get(k); if (!s) sales.set(k, s = {n:l.n, m:new Map(), p:{}});
-    s.m.set(u.mi, (s.m.get(u.mi) || 0) + (+l.valor || 0)); (l.produtos || []).forEach(p => s.p[p] = (s.p[p] || 0) + 1);
-  }));
-  const best = new Map(); BASE.forEach((b, i) => { const k = norm(b.n); if (!best.has(k) || BASE[best.get(k)].r < b.r) best.set(k, i); });
-  const used = new Set(), out = [];
-  BASE.forEach((b, i) => {
-    const k = norm(b.n), s = best.get(k) === i ? sales.get(k) : null; if (s) used.add(k);
-    const hist = b.h.map(([m, v]) => ({mi:mIdx(m), v}));
-    const newM = s ? [...s.m].filter(([mi]) => mi > refI) : [];
-    newM.forEach(([mi, v]) => hist.push({mi, v}));
-    const r = b.r + sum(newM, x => x[1]), mc = b.mc + newM.length;
-    /* meses sem comprar: usa o valor da base no mês de referência (m) e soma o tempo passado; se comprou depois, conta da compra */
-    const msRef = typeof b.m === 'number' ? b.m : refI - mIdx(b.uc);
-    const last = newM.length ? Math.max(...newM.map(x => x[0])) : refI - msRef;
-    const prods = s ? [...Object.keys(s.p), ...b.p].filter((p, j, a) => a.indexOf(p) === j).slice(0, 3) : b.p;
-    out.push({id:'b' + i, tipo:'base', n:b.n, r, mc, tk:Math.round(r / Math.max(1, mc)), ci:b.ci, f:b.f, ant:b.ant, p:prods, hist, last, firstUC:mIdx(b.uc), ucBase:mIdx(b.uc)});
-  });
-  LEADS.forEach(l => {
-    const k = norm(l.n), s = sales.get(k); if (s) used.add(k);
-    const months = s ? [...s.m.keys()].sort((a, b) => a - b) : [];
-    const hist = s ? [...s.m].map(([mi, v]) => ({mi, v})) : [];
-    const r = sum(hist, h => h.v), ci = cicloFrom(months);
-    out.push({id:'L' + l.id, tipo:'lead', lid:l.id, n:l.n, r, mc:months.length, tk:Math.round(r / Math.max(1, months.length)), ci, f:CIC2F[ci], p:s ? Object.keys(s.p).slice(0, 3) : [], hist, last:months.length ? months[months.length - 1] : null, canal:l.canal, telL:l.telefone, obsL:l.obs, ts:l.ts});
-  });
-  sales.forEach((s, k) => {
-    if (used.has(k)) return;
-    const months = [...s.m.keys()].sort((a, b) => a - b), hist = [...s.m].map(([mi, v]) => ({mi, v})), r = sum(hist, h => h.v), ci = cicloFrom(months);
-    out.push({id:'n' + k.replace(/[^a-z0-9]/g, '').slice(0, 60), tipo:'novo', n:s.n, r, mc:months.length, tk:Math.round(r / Math.max(1, months.length)), ci, f:CIC2F[ci], p:Object.keys(s.p).slice(0, 3), hist, last:months[months.length - 1]});
-  });
-  out.forEach(c => {
-    c.hist.sort((a, b) => a.mi - b.mi);
-    if (c.last == null) { c.st = 'lead'; c.ms = null; c.fria = false; }
-    else { c.ms = cur - c.last; const a = c.ms - c.ci; c.st = a <= 0 ? 'ativo' : a === 1 ? 'atencao' : 'inativo'; c.fria = c.st === 'inativo' && c.ms >= 18 && c.tk < 500; }
-    const ex = EXTRA[c.id] || {};
-    c.tel = ex.telefone || c.telL || ''; c.obs = ex.obs || '';
-    c.donoAuto = c.st === 'lead' ? 'Jessica' : c.fria ? 'Jessica' : (c.st === 'inativo' && c.r >= 1500) ? 'Alan' : 'Yuri';
-    c.dono = VENDS.includes(ex.dono) ? ex.dono : c.donoAuto;
-  });
-  CL = out; BYID = Object.fromEntries(out.map(c => [c.id, c]));
+  const r = Carteira.derivar({base:BASE, leads:LEADS, uploads:UPLOADS, extra:EXTRA, ref:REF});
+  CL = r.CL; DATAM = r.DATAM; BYID = Object.fromEntries(CL.map(c => [c.id, c]));
 }
 /* a quem a venda do mês é creditada: dono do cliente no início daquele mês */
 function creditar(c, mi) {
@@ -884,26 +863,7 @@ function vendasMes(mi) {
 
 /* ═══════════ AGENDA ═══════════ */
 function lastContact() { const m = {}; CONTATOS.forEach(x => { if (!m[x.cid] || m[x.cid] < x.data) m[x.cid] = x.data; }); return m; }
-function prioridade(c) {
-  if (c.dono === 'Yuri') {
-    if (c.st === 'atencao') return [1, 'Passou do ciclo: contato obrigatório hoje'];
-    if (c.st === 'ativo' && c.ms >= c.ci) return [2, 'No ciclo: compra esperada este mês'];
-    if (c.st === 'ativo' && c.ms === c.ci - 1) return [3, 'Próximo do ciclo: antecipar o pedido'];
-    if (c.st === 'inativo') return [4, 'Inativo: reativar com novidade ou condição especial'];
-    return null;
-  }
-  if (c.dono === 'Alan') {
-    if (c.st === 'inativo') return c.r >= 5000 ? [1, 'Inativo de alto valor: oferta exclusiva ou condição diferenciada'] : [2, 'Inativo de médio valor: WhatsApp com novidade ou lookbook'];
-    if (c.st === 'atencao') return [1, 'Passou do ciclo: contato obrigatório hoje'];
-    if (c.st === 'ativo' && c.ms >= c.ci) return [2, 'No ciclo: compra esperada este mês'];
-    return null;
-  }
-  if (c.st === 'lead') return [1, 'Lead de canal novo: conduzir até a 1ª compra'];
-  if (c.fria) return [2, 'Base fria: apresentar novidade e confirmar se o perfil é atacado ou varejo'];
-  if (c.st === 'atencao') return [1, 'Passou do ciclo: contato obrigatório hoje'];
-  if (c.st === 'ativo' && c.ms >= c.ci) return [2, 'No ciclo: compra esperada este mês'];
-  return [3, 'Acompanhar'];
-}
+const prioridade = Carteira.prioridade;
 function agenda(v) {
   const hoje = TODAY(), lc = lastContact();
   const done = CONTATOS.filter(x => x.vend === v && x.data === hoje).sort((a, b) => b.ts - a.ts);
@@ -911,7 +871,9 @@ function agenda(v) {
   const due = tasks.filter(t => t.data <= hoje).sort((a, b) => a.data.localeCompare(b.data) || a.ts - b.ts);
   const busy = new Set([...tasks.map(t => t.cid)]);
   const lim = new Date(); lim.setDate(lim.getDate() - 15); const limS = isoD(lim);
-  const n = Math.max(0, META_DIA - done.length - due.length);
+  /* com calendário do mês gerado, a agenda é o calendário; sem ele, a carteira sugere ligações */
+  const temPlano = TAREFAS.some(t => t.vend === v && t.tipo === 'plano' && t.mes === hoje.slice(0, 7));
+  const n = temPlano ? 0 : Math.max(0, META_DIA - done.length - due.length);
   const sug = CL.filter(c => c.dono === v && !busy.has(c.id) && !(lc[c.id] && lc[c.id] >= limS))
     .map(c => ({c, p:prioridade(c)})).filter(x => x.p)
     .sort((a, b) => a.p[0] - b.p[0] || (a.c.st === 'lead' ? (a.c.ts || 0) - (b.c.ts || 0) : b.c.r - a.c.r)).slice(0, n);
@@ -920,13 +882,13 @@ function agenda(v) {
 
 /* ═══════════ SHELL / NAV ═══════════ */
 const NAV_ADMIN = [
-  {g:'Gestão'}, {id:'painel', l:'Painel da equipe', i:'grid'}, {id:'hoje', l:'Agenda dos vendedores', i:'phone'}, {id:'clientes', l:'Clientes', i:'users'},
+  {g:'Gestão'}, {id:'painel', l:'Painel da equipe', i:'grid'}, {id:'hoje', l:'Agenda dos vendedores', i:'phone'}, {id:'calendario', l:'Calendário do mês', i:'cal'}, {id:'clientes', l:'Clientes', i:'users'},
   {id:'tarefas', l:'Tarefas', i:'cal'}, {id:'historico', l:'Ligações registradas', i:'repeat'},
   {g:'Dados'}, {id:'importar', l:'Importar vendas', i:'upload'}, {id:'metas', l:'Metas', i:'target'}, {id:'equipe', l:'Equipe e acessos', i:'user'},
   {g:'Time'}, {id:'politica', l:'Política comercial', i:'book'},
 ];
 const NAV_V = [
-  {g:'Meu dia'}, {id:'hoje', l:'Agenda de hoje', i:'phone'}, {id:'tarefas', l:'Minhas tarefas', i:'cal'},
+  {g:'Meu dia'}, {id:'hoje', l:'Agenda de hoje', i:'phone'}, {id:'calendario', l:'Calendário do mês', i:'cal'}, {id:'tarefas', l:'Minhas tarefas', i:'check'},
   {g:'Carteira'}, {id:'clientes', l:'Meus clientes', i:'users'}, {id:'historico', l:'Minhas ligações', i:'repeat'},
   {g:'Time'}, {id:'politica', l:'Política comercial', i:'book'},
 ];
@@ -1068,6 +1030,72 @@ function drawCli() {
     <div class="pag"><span>${KS.page * PS + 1} a ${Math.min(KS.page * PS + PS, it.length)} de ${it.length}</span><div><button class="btn sm" type="button" data-pg="-1" ${KS.page ? '' : 'disabled'}>Anterior</button><button class="btn sm" type="button" data-pg="1" ${KS.page < pages - 1 ? '' : 'disabled'}>Próxima</button></div></div></div>` : '<div class="empty">Nenhum cliente com esses filtros.</div>';
   $$('[data-pg]').forEach(b => b.onclick = () => { KS.page += +b.dataset.pg; drawCli(); });
 }
+
+
+/* ═══════════ CALENDÁRIO DO MÊS ═══════════ */
+const CAL = {mes:'', v:'Yuri', dia:''};
+const mesLab = m => { const [y, mm] = m.split('-').map(Number); return MESES[mm - 1][0].toUpperCase() + MESES[mm - 1].slice(1) + ' de ' + y; };
+const mesAdd = (m, k) => { const [y, mm] = m.split('-').map(Number), d = new Date(y, mm - 1 + k, 1); return isoD(d).slice(0, 7); };
+const dmIn = s => { const out = []; String(s || '').split(/[\s,;]+/).forEach(x => { const m = x.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if (!m) return; const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : +CAL.gmes.slice(0, 4); out.push(`${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`); }); return out; };
+function diaInfo(v, d) {
+  const ts = TAREFAS.filter(t => t.vend === v && t.data === d), hoje = TODAY();
+  const ab = ts.filter(t => t.status === 'aberta'), ft = ts.filter(t => t.status !== 'aberta');
+  return {ts, ab, ft, lig:CONTATOS.filter(x => x.vend === v && x.data === d).length, late:d < hoje ? ab.length : 0};
+}
+V.calendario = () => {
+  const hoje = TODAY(); if (!CAL.mes) CAL.mes = hoje.slice(0, 7); if (!CAL.dia) CAL.dia = hoje;
+  const v = isAdmin() ? CAL.v : myV(), mes = CAL.mes, [y, mm] = mes.split('-').map(Number);
+  const doMes = TAREFAS.filter(t => t.vend === v && t.data.startsWith(mes));
+  const atras = TAREFAS.filter(t => t.vend === v && t.status === 'aberta' && t.data < hoje);
+  const feitas = doMes.filter(t => t.status !== 'aberta').length, abertasF = doMes.filter(t => t.status === 'aberta' && t.data >= hoje).length;
+  const ligM = CONTATOS.filter(x => x.vend === v && x.data.startsWith(mes)).length;
+  const pl = CFG['plano_' + mes];
+  /* grade: semanas de segunda a domingo */
+  const first = new Date(y, mm - 1, 1), off = (first.getDay() + 6) % 7, nd = new Date(y, mm, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < off; i++) cells += '<div class="cd out"></div>';
+  for (let k = 1; k <= nd; k++) {
+    const d = `${mes}-${String(k).padStart(2, '0')}`, dow = new Date(y, mm - 1, k).getDay(), x = diaInfo(v, d);
+    const fol = (pl?.folgas?.[v] || []).includes(d), off2 = dow === 0 || Carteira.feriado(d) || fol;
+    cells += `<button type="button" class="cd${off2 ? ' off' : ''}${d === hoje ? ' hj' : ''}${d === CAL.dia ? ' sel' : ''}" data-dia="${d}"><span class="cd-n">${k}</span>`
+      + (x.ts.length ? `<span class="cd-t">${x.ts.length} lig.</span>` : off2 ? `<span class="cd-o">${dow === 0 ? '' : fol ? 'folga' : 'feriado'}</span>` : '')
+      + (x.ft.length ? `<span class="cd-s ok">${x.ft.length} feitas</span>` : '')
+      + (x.late ? `<span class="cd-s bad">${x.late} atrasadas</span>` : x.ab.length && d >= hoje ? `<span class="cd-s">${x.ab.length} a fazer</span>` : '')
+      + `</button>`;
+  }
+  const sel = CAL.dia && CAL.dia.startsWith(mes) ? CAL.dia : '', xi = sel ? diaInfo(v, sel) : null;
+  const dSel = sel ? parseD(sel) : null;
+  const ger = isAdmin() ? (() => { const gm = CAL.gmes || (hoje.slice(8) >= '25' ? mesAdd(hoje.slice(0, 7), 1) : hoje.slice(0, 7)); CAL.gmes = gm; const gp = CFG['plano_' + gm];
+    return `<details class="card gen" ${gp ? '' : 'open'}><summary><b>Gerar calendário</b><span>${gp ? `${mesLab(gm)} gerado em ${dm(isoD(new Date(gp.gerado)))} · ${VENDS.map(w => `${VNOME[w]} ${gp.resumo?.[w]?.planejadas ?? 0}`).join(' · ')}` : 'distribui as ligações da carteira nos dias do mês'}</span></summary>
+      <div class="gen-g"><div><label class="fl" for="g-mes">Mês</label><select class="fld w100" id="g-mes">${[0, 1, 2].map(k => mesAdd(hoje.slice(0, 7), k)).map(m => `<option value="${m}" ${m === gm ? 'selected' : ''}>${mesLab(m)}</option>`).join('')}</select></div>
+      <div><label class="fl" for="g-pd">Ligações por dia</label><input class="fld w100" id="g-pd" type="number" min="1" max="40" value="${gp?.porDia || META_DIA}"></div></div>
+      <div class="fl" style="margin-top:12px">Folgas de cada vendedor (dias do mês, ex.: 09/12, 24/12)</div>
+      <div class="gen-g3">${VENDS.map(w => `<div><label class="fl" for="g-f-${w}" style="font-weight:500;color:var(--mut)">${esc(VNOME[w])}</label><input class="fld w100" id="g-f-${w}" placeholder="nenhuma" value="${esc((gp?.folgas?.[w] || []).map(dm).join(', '))}"></div>`).join('')}</div>
+      <p class="gen-p">Trabalho de segunda a sábado, sem domingos e feriados nacionais. Entram no mês os clientes que estão no tempo de recontato: lead toda semana, passou do ciclo a cada 15 dias, ativo no ritmo do ciclo de compra, inativo todo mês e base fria a cada 2 meses. Prioridades primeiro, espalhadas pelos dias. Gerar de novo refaz só os dias de hoje em diante; ligações feitas e retornos marcados ficam.</p>
+      <div class="err" id="g-err"></div><button class="btn pri" type="button" id="g-ok" ${CANW && DB && BASE.length ? '' : 'disabled'}>${gp ? 'Gerar de novo' : 'Gerar calendário'}</button></details>`; })() : '';
+  return head('Calendário do mês', isAdmin() ? 'Ligações que cada vendedor tem que fazer em cada dia' : 'Suas ligações do mês · registre cada uma; o que passar do dia fica atrasado', isAdmin() ? '' : `<span class="pill" style="background:${VCOR[v]}">${esc(VNOME[v])}</span>`)
+    + ger
+    + `<div class="bar">${isAdmin() ? vendSel('cal-v', v) : ''}<span class="sp"></span><div class="mnav"><button class="btn sm" type="button" data-mes="-1" aria-label="Mês anterior">‹</button><b>${mesLab(mes)}</b><button class="btn sm" type="button" data-mes="1" aria-label="Próximo mês">›</button></div></div>`
+    + `<div class="kpis" style="margin-bottom:18px">${kpi('Ligações no calendário', doMes.length, pl ? `plano de ${VNOME[v]} para ${mesLab(mes).toLowerCase()}` : 'calendário deste mês ainda não gerado', VCOR[v], 'cal')}${kpi('Feitas', feitas, `${ligM} ligações registradas no mês`, '#1a7f4e', 'check')}${kpi('Atrasadas', atras.length, 'dias que passaram sem registrar', '#c4312b', 'alert')}${kpi('A fazer', abertasF, 'de hoje até o fim do mês', '#2f5bd3', 'phone')}</div>`
+    + `<div class="cal"><div class="cw">Seg</div><div class="cw">Ter</div><div class="cw">Qua</div><div class="cw">Qui</div><div class="cw">Sex</div><div class="cw">Sáb</div><div class="cw">Dom</div>${cells}</div>`
+    + (xi ? `<div class="grp" id="cal-dia">${DOW[dSel.getDay()][0].toUpperCase() + DOW[dSel.getDay()].slice(1)}, ${dm(sel)} <span class="tag">${xi.ts.length} no calendário</span>${xi.late ? `<span class="tag inativo">${xi.late} atrasadas</span>` : ''}</div>`
+      + (xi.ab.length ? `<div class="tlist">${xi.ab.sort((a, b) => (a.prio || 9) - (b.prio || 9)).map(tarefaHTML).join('')}</div>` : '')
+      + (xi.ft.length ? `<div class="grp" style="margin-top:14px">Feitas <span class="tag ativo">${xi.ft.length}</span></div><div class="feed">${xi.ft.map(t => { const x = CONTATOS.find(k => k.id === t.contato); return x ? contatoHTML(x) : `<div class="item g done"><div class="it-n" data-open="${esc(t.cid)}">${esc(BYID[t.cid]?.n || t.n)}</div></div>`; }).join('')}</div>` : '')
+      + (!xi.ts.length ? '<div class="empty">Nenhuma ligação no calendário neste dia.</div>' : '') : '');
+};
+B.calendario = () => {
+  bindSeg('cal-v', w => { CAL.v = w; render(); });
+  $$('[data-mes]').forEach(b => b.onclick = () => { CAL.mes = mesAdd(CAL.mes, +b.dataset.mes); CAL.dia = CAL.mes === TODAY().slice(0, 7) ? TODAY() : CAL.mes + '-01'; render(); });
+  $$('[data-dia]').forEach(b => b.onclick = () => { CAL.dia = b.dataset.dia; rerender(); const el = $('#cal-dia'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
+  const gm = $('#g-mes'); if (gm) gm.onchange = () => { CAL.gmes = gm.value; render(); };
+  const ok = $('#g-ok'); if (ok) ok.onclick = async () => {
+    const mes = $('#g-mes').value, porDia = +$('#g-pd').value || META_DIA, folgas = {};
+    VENDS.forEach(w => folgas[w] = dmIn($('#g-f-' + w).value).filter(d => d.startsWith(mes)));
+    ok.disabled = true; ok.textContent = 'Gerando…'; $('#g-err').textContent = '';
+    try { const r = await API('/api/plano', {method:'POST', body:JSON.stringify({mes, porDia, folgas})}); CAL.mes = mes; CAL.dia = mes === TODAY().slice(0, 7) ? TODAY() : mes + '-01'; toast(`Calendário de ${mesLab(mes).toLowerCase()} gerado: ` + VENDS.map(w => `${VNOME[w]} ${r.resumo[w].planejadas}`).join(', ')); }
+    catch (e) { $('#g-err').textContent = cap(e.message || 'Não foi possível gerar.'); ok.disabled = false; ok.textContent = 'Gerar calendário'; }
+  };
+};
 
 /* ═══════════ TAREFAS ═══════════ */
 let TV = '';
@@ -1282,7 +1310,10 @@ $('#mc-ok').onclick = async () => {
   try {
     let ref = null;
     if (contato) ref = await DB.collection('contatos').add(contato);
-    if (MC.taskId) await DB.collection('tarefas').doc(MC.taskId).update({status:'feita', feita_em:hoje, contato:ref ? ref.id : null});
+    /* ligação feita fora da tarefa: dá baixa na ligação do calendário desse cliente (atrasada ou de hoje) */
+    let tid = MC.taskId;
+    if (!tid && contato) { const t = TAREFAS.filter(x => x.cid === c.id && x.vend === vend && x.status === 'aberta' && x.data <= hoje).sort((a, b) => a.data.localeCompare(b.data))[0]; if (t) tid = t.id; }
+    if (tid) await DB.collection('tarefas').doc(tid).update({status:'feita', feita_em:hoje, contato:ref ? ref.id : null});
     if (tarefa) { if (ref) tarefa.origem = ref.id; await DB.collection('tarefas').add(tarefa); }
     $('#m-call').classList.remove('open');
     toast(contato ? (tarefa ? `Ligação salva e retorno agendado para ${dm(tarefa.data)}` : 'Ligação salva') : `Ligação agendada para ${dm(tarefa.data)}`);
@@ -1403,7 +1434,7 @@ function connect() {
   DB.collection('clientes_base').onSnapshot(s => { BASE = []; s.docs.forEach(d => BASE[+d.id] = d.data()); ready('clientes_base'); refresh(); }, () => ready('clientes_base'));
   sub('leads', x => LEADS = x); sub('uploads', x => UPLOADS = x); sub('contatos', x => CONTATOS = x); sub('tarefas', x => TAREFAS = x);
   sub('clientes_extra', x => EXTRA = Object.fromEntries(x.map(d => [d.id, d])));
-  DB.collection('config').onSnapshot(s => { const g = id => { const d = s.docs.find(x => x.id === id); return d ? d.data() : null; }; METAS = g('metas') || {}; const b = g('base'); if (b && b.ref) REF = b.ref; ready('config'); refresh(); }, () => ready('config'));
+  DB.collection('config').onSnapshot(s => { const g = id => { const d = s.docs.find(x => x.id === id); return d ? d.data() : null; }; CFG = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); METAS = g('metas') || {}; const b = g('base'); if (b && b.ref) REF = b.ref; ready('config'); refresh(); }, () => ready('config'));
 }
 boot();
 }

@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {DatabaseSync} = require('node:sqlite');
+const Carteira = require('./carteira.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || '/data';
@@ -63,6 +64,31 @@ const CLIENTS = new Set();
 function broadcast(col) { const msg = `event: change\ndata: ${JSON.stringify({col})}\n\n`; CLIENTS.forEach(r => { try { r.write(msg); } catch (e) {} }); }
 setInterval(() => CLIENTS.forEach(r => { try { r.write(': ping\n\n'); } catch (e) {} }), 25e3).unref();
 
+/* ── carteira calculada no servidor: define o que cada vendedor pode ver ── */
+let CART = null;
+const CART_COLS = new Set(['clientes_base', 'leads', 'uploads', 'clientes_extra', 'config']);
+const allDocs = col => db.prepare('SELECT id, data FROM docs WHERE col = ?').all(col).map(r => ({id: r.id, data: JSON.parse(r.data)}));
+function carteira() {
+  if (CART) return CART;
+  const base = []; allDocs('clientes_base').forEach(r => base[+r.id] = r.data);
+  const cfg = getDoc('config', 'base') || {};
+  const extra = Object.fromEntries(allDocs('clientes_extra').map(r => [r.id, r.data]));
+  const {CL} = Carteira.derivar({base, leads: allDocs('leads').map(r => ({id: r.id, ...r.data})), uploads: allDocs('uploads').map(r => ({id: r.id, ...r.data})), extra, ref: cfg.ref || 'Out/26'});
+  const dono = new Map(CL.map(c => [c.id, c.dono]));
+  const nomes = {}; VENDS.forEach(v => nomes[v] = new Set(CL.filter(c => c.dono === v).map(c => Carteira.norm(c.n))));
+  return CART = {CL, dono, nomes};
+}
+const docId = (col, id) => col === 'clientes_base' ? 'b' + id : col === 'leads' ? 'L' + id : id;
+/* o que um vendedor recebe de cada coleção (o gestor recebe tudo) */
+function visivel(u, col, row) {
+  if (u.papel === 'admin') return row;
+  const v = u.vend;
+  if (col === 'contatos' || col === 'tarefas') return row.data.vend === v ? row : null;
+  if (col === 'clientes_base' || col === 'leads' || col === 'clientes_extra') return carteira().dono.get(docId(col, row.id)) === v ? row : null;
+  if (col === 'uploads') { const ns = carteira().nomes[v]; return {id: row.id, data: {...row.data, linhas: (row.data.linhas || []).filter(l => ns.has(Carteira.norm(l.n)))}}; }
+  return row;   // config
+}
+
 /* ── regras de escrita ── */
 function canWrite(u, col, op, cur, data) {
   const admin = u.papel === 'admin';
@@ -77,7 +103,7 @@ function canWrite(u, col, op, cur, data) {
   return false;
 }
 function getDoc(col, id) { const r = db.prepare('SELECT data FROM docs WHERE col = ? AND id = ?').get(col, id); return r ? JSON.parse(r.data) : null; }
-function putDoc(col, id, data, por) { db.prepare('INSERT INTO docs (col, id, data, atualizado, por) VALUES (?, ?, ?, ?, ?) ON CONFLICT(col, id) DO UPDATE SET data = excluded.data, atualizado = excluded.atualizado, por = excluded.por').run(col, id, JSON.stringify(data), now(), por); }
+function putDoc(col, id, data, por) { if (CART_COLS.has(col)) CART = null; db.prepare('INSERT INTO docs (col, id, data, atualizado, por) VALUES (?, ?, ?, ?, ?) ON CONFLICT(col, id) DO UPDATE SET data = excluded.data, atualizado = excluded.atualizado, por = excluded.por').run(col, id, JSON.stringify(data), now(), por); }
 
 /* ── API ── */
 async function api(req, res, url) {
@@ -155,18 +181,53 @@ async function api(req, res, url) {
     const b = await readBody(req, 16 * 1024 * 1024);
     if (!Array.isArray(b.clientes) || !b.clientes.length || !b.ref) return bad(res, 400, 'arquivo de base inválido');
     db.exec('BEGIN');
-    try { db.prepare('DELETE FROM docs WHERE col = ?').run('clientes_base'); const st = db.prepare('INSERT INTO docs (col, id, data, atualizado, por) VALUES (?, ?, ?, ?, ?)'); b.clientes.forEach((c, i) => st.run('clientes_base', String(i), JSON.stringify(c), now(), u.email)); putDoc('config', 'base', {ref: String(b.ref)}, u.email); db.exec('COMMIT'); }
+    try { CART = null; db.prepare('DELETE FROM docs WHERE col = ?').run('clientes_base'); const st = db.prepare('INSERT INTO docs (col, id, data, atualizado, por) VALUES (?, ?, ?, ?, ?)'); b.clientes.forEach((c, i) => st.run('clientes_base', String(i), JSON.stringify(c), now(), u.email)); putDoc('config', 'base', {ref: String(b.ref)}, u.email); db.exec('COMMIT'); }
     catch (e) { db.exec('ROLLBACK'); throw e; }
     broadcast('clientes_base'); broadcast('config');
     return send(res, 200, {ok: true, total: b.clientes.length});
+  }
+
+  /* calendário do mês: gera as ligações planejadas de cada vendedor (só o gestor) */
+  if (p === '/api/plano' && m === 'POST') {
+    if (u.papel !== 'admin') return bad(res, 403, 'só o gestor');
+    const b = await readBody(req), mes = String(b.mes || ''), porDia = Math.min(40, Math.max(1, +b.porDia || 15));
+    if (!/^\d{4}-\d{2}$/.test(mes)) return bad(res, 400, 'mês inválido');
+    const vends = (Array.isArray(b.vends) ? b.vends : VENDS).filter(v => VENDS.includes(v));
+    const hoje = Carteira.isoD(new Date()), folgas = b.folgas && typeof b.folgas === 'object' ? b.folgas : {};
+    const {CL} = carteira(), ultimo = {};
+    allDocs('contatos').forEach(r => { const c = r.data; if (!ultimo[c.cid] || ultimo[c.cid] < c.data) ultimo[c.cid] = c.data; });
+    const resumo = {};
+    db.exec('BEGIN');
+    try {
+      const tarefas = allDocs('tarefas');
+      /* refaz só o que ainda não aconteceu: tarefas do plano em aberto, de hoje em diante */
+      tarefas.filter(r => r.data.tipo === 'plano' && r.data.mes === mes && r.data.status === 'aberta' && r.data.data >= hoje && vends.includes(r.data.vend))
+        .forEach(r => db.prepare('DELETE FROM docs WHERE col = ? AND id = ?').run('tarefas', r.id));
+      const abertas = allDocs('tarefas').filter(r => r.data.status === 'aberta');
+      const feitas = new Set(allDocs('tarefas').filter(r => r.data.tipo === 'plano' && r.data.mes === mes && r.data.status !== 'aberta').map(r => r.data.cid));
+      for (const v of vends) {
+        const minhas = abertas.filter(r => r.data.vend === v), carga = {};
+        minhas.forEach(r => carga[r.data.data] = (carga[r.data.data] || 0) + 1);
+        const ocupados = new Set([...minhas.map(r => r.data.cid), ...feitas]);
+        const fl = (Array.isArray(folgas[v]) ? folgas[v] : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+        const pl = Carteira.planejar({CL, vend: v, mes, porDia, folgas: fl, desde: hoje, ultimo, ocupados, carga});
+        const ts = now();
+        pl.itens.forEach((it, i) => putDoc('tarefas', newId(), {cid: it.cid, n: it.n, vend: v, data: it.data, nota: it.nota, prio: it.prio, status: 'aberta', tipo: 'plano', mes, ts: ts + i, por: 'calendário'}, u.email));
+        resumo[v] = {planejadas: pl.itens.length, ficaram_para_depois: pl.fora.length, dias: pl.dias.length, folgas: fl};
+      }
+      putDoc('config', 'plano_' + mes, {mes, porDia, folgas, resumo, gerado: now(), por: u.nome}, u.email);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    broadcast('tarefas'); broadcast('config');
+    return send(res, 200, {ok: true, resumo});
   }
 
   /* coleções */
   const mc = p.match(/^\/api\/col\/([a-z_]+)(?:\/([A-Za-z0-9_\-.:@+~]{1,200}))?$/);
   if (mc && COLS.has(mc[1])) {
     const col = mc[1], id = mc[2];
-    if (m === 'GET' && !id) return send(res, 200, db.prepare('SELECT id, data FROM docs WHERE col = ? ORDER BY id').all(col).map(r => ({id: r.id, data: JSON.parse(r.data)})));
-    if (m === 'GET') { const d = getDoc(col, id); return d ? send(res, 200, {id, data: d}) : bad(res, 404, 'não encontrado'); }
+    if (m === 'GET' && !id) return send(res, 200, db.prepare('SELECT id, data FROM docs WHERE col = ? ORDER BY id').all(col).map(r => visivel(u, col, {id: r.id, data: JSON.parse(r.data)})).filter(Boolean));
+    if (m === 'GET') { const d = getDoc(col, id), r = d && visivel(u, col, {id, data: d}); return r ? send(res, 200, r) : bad(res, 404, 'não encontrado'); }
     if (m === 'POST' && !id) {
       const b = await readBody(req), data = b.data;
       if (!data || typeof data !== 'object' || Array.isArray(data)) return bad(res, 400, 'dados inválidos');
@@ -185,7 +246,7 @@ async function api(req, res, url) {
     }
     if (id && m === 'DELETE') {
       if (!canWrite(u, col, 'delete', getDoc(col, id), null)) return bad(res, 403, 'sem permissão');
-      db.prepare('DELETE FROM docs WHERE col = ? AND id = ?').run(col, id); broadcast(col); return send(res, 200, {ok: true});
+      db.prepare('DELETE FROM docs WHERE col = ? AND id = ?').run(col, id); if (CART_COLS.has(col)) CART = null; broadcast(col); return send(res, 200, {ok: true});
     }
   }
   return bad(res, 404, 'rota não encontrada');
