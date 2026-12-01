@@ -1,6 +1,54 @@
 <div class="pol">
   <div class="card">
-    <div class="pol-h"><b>1</b><h2>Ciclo de vendas</h2></div>
+    <div class="pol-h"><b>1</b><h2>Divisão por vendedor</h2></div>
+    <p class="pol-intro">Cada cliente tem um único dono. O sistema separa a carteira automaticamente pela situação do cliente e cada vendedor vê e liga só para a própria carteira.</p>
+    <div class="vdiv">
+      <div style="--vc:var(--yuri)">
+        <div class="vdiv-h"><span class="av" style="background:var(--yuri)">Y</span><div><b>Yuri</b><small>Vendedor principal · base ativa</small></div></div>
+        <div class="vdiv-l">Responsável por</div>
+        <div class="tags"><span class="tag ativo">Base ativa</span><span class="tag atencao">Base de atenção</span></div>
+        <ul>
+          <li>Manter quem compra dentro do ciclo: antecipar o pedido antes de o cliente sair do ritmo.</li>
+          <li>Cliente em <b>atenção</b> (passou 1 mês do ciclo): contato no mesmo dia, abordagem pelo produto e pela frequência dele.</li>
+          <li>Pós-venda e apresentação das novidades da coleção para a carteira ativa.</li>
+          <li>Inativos de menor valor (até R$ 1,5 mil de histórico) seguem com ele: reativação simples, com novidade ou condição especial.</li>
+          <li>Cliente com R$ 1,5 mil ou mais de histórico que vira inativo passa para o Alan.</li>
+        </ul>
+        <div class="vdiv-l">Indicadores</div>
+        <p>Faturamento da carteira, clientes que compraram no ciclo, atenção zerada toda semana.</p>
+      </div>
+      <div style="--vc:#2b2b2b">
+        <div class="vdiv-h"><span class="av" style="background:#2b2b2b">A</span><div><b>Alan Braga</b><small>Vendedor líder · reativação</small></div></div>
+        <div class="vdiv-l">Responsável por</div>
+        <div class="tags"><span class="tag inativo">Inativos R$ 1,5 mil+</span><span class="tag">Acompanhamento da base</span></div>
+        <ul>
+          <li>Reativar os inativos com R$ 1,5 mil ou mais de histórico: alto valor (R$ 5 mil+) com oferta exclusiva ou condição diferenciada; médio valor com WhatsApp, novidade ou lookbook.</li>
+          <li>Cliente reativado que volta a comprar no ritmo retorna para a base ativa do Yuri.</li>
+          <li>Acompanhamento da base: olhar o painel e o calendário, apontar quem está saindo do ciclo e apoiar o time como líder.</li>
+          <li>Conduz a reunião semanal junto com o gestor.</li>
+        </ul>
+        <div class="vdiv-l">Indicadores</div>
+        <p>Clientes reativados no mês, faturamento da reativação, cumprimento do calendário do time.</p>
+      </div>
+      <div style="--vc:var(--jess,#7a4fd6)">
+        <div class="vdiv-h"><span class="av" style="background:#7a4fd6">J</span><div><b>Jessica</b><small>Canais de entrada e base fria</small></div></div>
+        <div class="vdiv-l">Responsável por</div>
+        <div class="tags"><span class="tag" style="background:#f2edfc;color:#7a4fd6">Tráfego pago</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Grupo VIP</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Instagram</span><span class="tag inativo">Base fria</span></div>
+        <ul>
+          <li>Atender todo lead que chega por tráfego pago, grupo VIP e Instagram, e cadastrar no sistema como lead com o canal de entrada.</li>
+          <li>Conduzir o lead até a <b>primeira compra</b>: qualificar se é atacado ou varejo e acompanhar toda semana.</li>
+          <li>Base fria (18 meses ou mais sem comprar e ticket abaixo de R$ 500): apresentar novidade e confirmar o perfil a cada 2 meses.</li>
+          <li>Depois da primeira compra, o cliente entra na base ativa do Yuri.</li>
+        </ul>
+        <div class="vdiv-l">Indicadores</div>
+        <p>Leads atendidos por canal, primeiras compras no mês, clientes da base fria reativados.</p>
+      </div>
+    </div>
+    <div class="rule-box"><b>Passagem de cliente:</b> lead que compra vai para o Yuri · ativo com R$ 1,5 mil+ de histórico que vira inativo vai para o Alan · inativo reativado volta para o Yuri · inativo há 18 meses ou mais com ticket abaixo de R$ 500 vai para a Jessica. Transferência fora dessa regra só pelo gestor, na ficha do cliente.</div>
+  </div>
+
+  <div class="card">
+    <div class="pol-h"><b>2</b><h2>Ciclo de vendas</h2></div>
     <p class="pol-intro">O ciclo é classificado automaticamente pela frequência histórica de compra. O sistema acompanha cada cliente e atualiza o status conforme o tempo sem comprar.</p>
     <div class="cyc">
       <div><b>Mensal</b><span>30</span><small>dias · compra todo mês</small></div>
@@ -20,7 +68,7 @@
   </div>
 
   <div class="card">
-    <div class="pol-h"><b>2</b><h2>Prioridade de contato</h2></div>
+    <div class="pol-h"><b>3</b><h2>Prioridade de contato</h2></div>
     <p class="pol-intro">Todo dia, ao abrir o sistema, o vendedor segue esta ordem. Só passa para a próxima prioridade depois de concluir a anterior.</p>
     <div class="prio">
       <div style="--pc:var(--bad);--pb:var(--bad-bg)"><h3>Prioridade 1 · Atenção <em>Mesmo dia</em></h3><p>Clientes que passaram do próprio ciclo. Ordenar pela <b>maior receita histórica</b>.<br><b>Ação:</b> ligação ou WhatsApp com abordagem personalizada ao produto e à frequência do cliente. Nada de mensagem genérica.</p></div>
@@ -31,7 +79,7 @@
   </div>
 
   <div class="card">
-    <div class="pol-h"><b>3</b><h2>Reunião semanal</h2></div>
+    <div class="pol-h"><b>4</b><h2>Reunião semanal</h2></div>
     <p class="pol-intro">Pauta fixa, sempre na mesma ordem.</p>
     <div class="meet"><div><b>Toda segunda-feira, 08h30</b><small>Até 30 minutos, presença obrigatória do vendedor e do gestor</small></div></div>
     <div class="steps">
@@ -44,7 +92,7 @@
   </div>
 
   <div class="card">
-    <div class="pol-h"><b>4</b><h2>Qualificação de cliente</h2></div>
+    <div class="pol-h"><b>5</b><h2>Qualificação de cliente</h2></div>
     <p class="pol-intro">Um novo contato só entra na base como cliente ativo depois de passar por estas quatro etapas.</p>
     <div class="qual">
       <div><h3><i>1</i>Identificação</h3><ul><li>Nome completo ou razão social</li><li>CPF ou CNPJ</li><li>Cidade e estado</li><li>Canal de entrada (WhatsApp, indicação, feira)</li></ul></div>
@@ -55,7 +103,7 @@
   </div>
 
   <div class="card">
-    <div class="pol-h"><b>5</b><h2>Perfis de cliente: atacado e varejo</h2></div>
+    <div class="pol-h"><b>6</b><h2>Perfis de cliente: atacado e varejo</h2></div>
     <p class="pol-intro">A base tem perfis misturados. Use estes critérios para identificar e segmentar cada cliente.</p>
     <div class="signs"><b>Sinais de que o cliente não é atacadista</b><div class="tags"><span>Ticket médio abaixo de R$ 200</span><span>Pedidos de 1 a 3 peças</span><span>Pessoa física sem CNPJ</span><span>Cidade fora das praças de atacado</span></div></div>
     <div class="tw" style="box-shadow:none;border:1px solid var(--line)"><div class="tscroll"><table>
@@ -71,7 +119,7 @@
   </div>
 
   <div class="card">
-    <div class="pol-h"><b>6</b><h2>Relatório diário de vendas</h2></div>
+    <div class="pol-h"><b>7</b><h2>Relatório diário de vendas</h2></div>
     <p class="pol-intro">Todo dia de trabalho, ao fim do expediente, o vendedor envia o resumo do dia neste formato. Os campos ficam sempre na mesma ordem, mesmo quando o valor for zero.</p>
     <div class="rep-grid">
       <div>
