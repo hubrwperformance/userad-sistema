@@ -91,3 +91,7 @@ textarea.fld{height:110px}
 .gen-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gen-p{font-size:12.5px;color:var(--mut);line-height:1.55;margin:12px 0}
 @media (max-width:900px){.cal{gap:3px}.cd{min-height:64px;padding:5px;border-radius:7px}.cd-t,.cd-s{font-size:10.5px}.cd-o{display:none}.cw{font-size:10px;padding:0 2px}.gen-g,.gen-g3{grid-template-columns:1fr}}
+/* dashboard */
+tr.sel td{background:#f4f4f4}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.tw tr.tot td{font-weight:700;background:#fafafa}

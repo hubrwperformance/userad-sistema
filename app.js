@@ -95,7 +95,7 @@ function agenda(v) {
 
 /* ═══════════ SHELL / NAV ═══════════ */
 const NAV_ADMIN = [
-  {g:'Gestão'}, {id:'painel', l:'Painel da equipe', i:'grid'}, {id:'hoje', l:'Agenda dos vendedores', i:'phone'}, {id:'calendario', l:'Calendário do mês', i:'cal'}, {id:'clientes', l:'Clientes', i:'users'},
+  {g:'Gestão'}, {id:'dash', l:'Dashboard da equipe', i:'bars'}, {id:'painel', l:'Painel da equipe', i:'grid'}, {id:'hoje', l:'Agenda dos vendedores', i:'phone'}, {id:'calendario', l:'Calendário do mês', i:'cal'}, {id:'clientes', l:'Clientes', i:'users'},
   {id:'tarefas', l:'Tarefas', i:'cal'}, {id:'historico', l:'Ligações registradas', i:'repeat'},
   {g:'Dados'}, {id:'importar', l:'Importar vendas', i:'upload'}, {id:'metas', l:'Metas', i:'target'}, {id:'equipe', l:'Equipe e acessos', i:'user'},
   {g:'Time'}, {id:'politica', l:'Política comercial', i:'book'},
@@ -357,6 +357,8 @@ V.painel = () => {
     + sec('Últimas ligações', 'com o feedback de cada uma') + (CONTATOS.length ? `<div class="feed">${CONTATOS.slice().sort((a, b) => b.ts - a.ts).slice(0, 15).map(x => contatoHTML(x)).join('')}</div>` : '<div class="empty">Ainda não há ligações registradas. Elas aparecem aqui assim que os vendedores começarem a usar a agenda.</div>');
 };
 
+/*__DASH__*/
+
 /* ═══════════ IMPORTAR (ADMIN) ═══════════ */
 let IMP = null;
 V.importar = () => {
@@ -601,7 +603,7 @@ const cap = s => { s = String(s || 'Erro'); return s[0].toUpperCase() + s.slice(
 let SETUP = false;
 function enter(u) {
   ME = u; $('#login').classList.add('hide'); $('#login-err').textContent = ''; $('#pwd').value = '';
-  buildNav(); go(isAdmin() ? 'painel' : 'hoje');
+  buildNav(); go(isAdmin() ? 'dash' : 'hoje');
   if (!DB) connect();
 }
 function showLogin() {
