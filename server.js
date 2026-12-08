@@ -215,7 +215,8 @@ async function api(req, res, url) {
         pl.itens.forEach((it, i) => putDoc('tarefas', newId(), {cid: it.cid, n: it.n, vend: v, data: it.data, nota: it.nota, prio: it.prio, status: 'aberta', tipo: 'plano', mes, ts: ts + i, por: 'calendário'}, u.email));
         resumo[v] = {planejadas: pl.itens.length, ficaram_para_depois: pl.fora.length, dias: pl.dias.length, folgas: fl};
       }
-      putDoc('config', 'plano_' + mes, {mes, porDia, folgas, resumo, gerado: now(), por: u.nome}, u.email);
+      const ant = getDoc('config', 'plano_' + mes) || {};   /* gerar só para alguns vendedores mantém o resumo dos outros */
+      putDoc('config', 'plano_' + mes, {mes, porDia, folgas: {...(ant.folgas || {}), ...folgas}, resumo: {...(ant.resumo || {}), ...resumo}, gerado: now(), por: u.nome}, u.email);
       db.exec('COMMIT');
     } catch (e) { db.exec('ROLLBACK'); throw e; }
     broadcast('tarefas'); broadcast('config');
