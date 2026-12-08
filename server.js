@@ -165,6 +165,15 @@ async function api(req, res, url) {
     }
   }
   let mu;
+  /* excluir usuário: apaga o login e as sessões; ligações e tarefas feitas por ele continuam no histórico */
+  if ((mu = p.match(/^\/api\/usuarios\/([^/]+)$/)) && m === 'DELETE') {
+    if (u.papel !== 'admin') return bad(res, 403, 'só o gestor');
+    const email = decodeURIComponent(mu[1]).toLowerCase();
+    if (email === u.email) return bad(res, 400, 'você não pode excluir o próprio acesso');
+    if (!db.prepare('SELECT 1 FROM usuarios WHERE email = ?').get(email)) return bad(res, 404, 'usuário não encontrado');
+    db.prepare('DELETE FROM sessoes WHERE email = ?').run(email); db.prepare('DELETE FROM usuarios WHERE email = ?').run(email);
+    return send(res, 200, {ok: true});
+  }
   if ((mu = p.match(/^\/api\/usuarios\/([^/]+)\/(senha|ativo)$/)) && m === 'POST') {
     if (u.papel !== 'admin') return bad(res, 403, 'só o gestor');
     const email = decodeURIComponent(mu[1]).toLowerCase(), alvo = db.prepare('SELECT * FROM usuarios WHERE email = ?').get(email);

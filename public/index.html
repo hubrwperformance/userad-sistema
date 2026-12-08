@@ -1655,7 +1655,7 @@ V.equipe = () => {
       <div class="err" id="eq-err"></div><div class="kpi-s">O sistema gera uma senha temporária. Passe para a pessoa; ela troca em "Senha", no menu.</div></div>`
     + (EQ ? `<div class="tw"><div class="tscroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Acesso</th><th>Situação</th><th></th></tr></thead><tbody>
       ${lst.map(u => `<tr><td><strong>${esc(u.nome)}</strong></td><td>${esc(u.email)}</td><td>${u.papel === 'admin' ? '<span class="tag">Gestor</span>' : vTag(u.vend)}</td><td>${u.ativo ? '<span class="tag ativo">Ativo</span>' : '<span class="tag inativo">Desativado</span>'}</td>
-        <td class="r" style="white-space:nowrap"><button class="btn sm" type="button" data-eqpw="${esc(u.email)}">Nova senha</button> ${u.email !== ME.email ? `<button class="btn sm" type="button" data-eqat="${esc(u.email)}" data-v="${u.ativo ? 0 : 1}">${u.ativo ? 'Desativar' : 'Reativar'}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="empty">Carregando…</div>');
+        <td class="r" style="white-space:nowrap"><button class="btn sm" type="button" data-eqpw="${esc(u.email)}">Nova senha</button> ${u.email !== ME.email ? `<button class="btn sm" type="button" data-eqat="${esc(u.email)}" data-v="${u.ativo ? 0 : 1}">${u.ativo ? 'Desativar' : 'Reativar'}</button> <button class="btn sm" type="button" data-eqdel="${esc(u.email)}">Excluir</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="empty">Carregando…</div>');
 };
 async function loadEq() { try { EQ = await API('/api/usuarios'); } catch (e) { EQ = []; } if (CUR === 'equipe') render(); }
 B.equipe = () => {
@@ -1666,6 +1666,7 @@ B.equipe = () => {
     catch (e) { $('#eq-err').textContent = cap(e.message); }
   };
   $$('[data-eqpw]').forEach(b => b.onclick = async () => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar'; b.classList.add('red'); return; } try { const r = await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqpw) + '/senha', {method:'POST'}); EQMSG = `Nova senha temporária de <b>${esc(b.dataset.eqpw)}</b>: <b style="font-family:monospace;font-size:15px">${esc(r.senhaTemporaria)}</b>. A senha antiga deixou de funcionar.`; render(); } catch (e) { toast(cap(e.message)); } });
+  $$('[data-eqdel]').forEach(b => b.onclick = async () => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar exclusão'; b.classList.add('red'); return; } try { await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqdel), {method:'DELETE'}); EQ = null; EQMSG = `Acesso de <b>${esc(b.dataset.eqdel)}</b> excluído. As ligações registradas continuam no histórico.`; loadEq(); } catch (e) { toast(cap(e.message)); } });
   $$('[data-eqat]').forEach(b => b.onclick = async () => { try { await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqat) + '/ativo', {method:'POST', body:JSON.stringify({ativo:b.dataset.v === '1'})}); EQ = null; EQMSG = ''; loadEq(); } catch (e) { toast(cap(e.message)); } });
 };
 const cap = s => { s = String(s || 'Erro'); return s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.'); };
