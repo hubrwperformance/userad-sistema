@@ -27,7 +27,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /*__ICONS__*/
 
 /* ═══════════ USUÁRIOS ═══════════ */
-const PAPEL = {Yuri:'Vendedor principal', Alan:'Vendedor líder · reativação', Jessica:'Canais novos e base fria'};
+const PAPEL = {Yuri:'Vendedor principal', Alan:'Vendedor líder · reativação', Jessica:'Canais de entrada'};
 const VENDS = ['Yuri', 'Alan', 'Jessica'];
 const VNOME = {Yuri:'Yuri', Alan:'Alan Braga', Jessica:'Jessica', Jonas:'Jonas'};
 const VCOR = {Yuri:'#2f5bd3', Alan:'#2b2b2b', Jessica:'#7a4fd6', Jonas:'#e02c28'};

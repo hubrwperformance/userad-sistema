@@ -674,31 +674,31 @@ tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
       <div style="--vc:#2b2b2b">
         <div class="vdiv-h"><span class="av" style="background:#2b2b2b">A</span><div><b>Alan Braga</b><small>Vendedor líder · reativação</small></div></div>
         <div class="vdiv-l">Responsável por</div>
-        <div class="tags"><span class="tag inativo">Inativos R$ 1,5 mil+</span><span class="tag">Acompanhamento da base</span></div>
+        <div class="tags"><span class="tag inativo">Inativos R$ 1,5 mil+</span><span class="tag inativo">Base fria</span><span class="tag">Acompanhamento da base</span></div>
         <ul>
           <li>Reativar os inativos com R$ 1,5 mil ou mais de histórico: alto valor (R$ 5 mil+) com oferta exclusiva ou condição diferenciada; médio valor com WhatsApp, novidade ou lookbook.</li>
+          <li>Base fria (18 meses ou mais sem comprar e ticket abaixo de R$ 500): ligação a cada 2 meses para apresentar novidade e confirmar se o perfil é atacado ou varejo.</li>
           <li>Cliente reativado que volta a comprar no ritmo retorna para a base ativa do Yuri.</li>
           <li>Acompanhamento da base: olhar o painel e o calendário, apontar quem está saindo do ciclo e apoiar o time como líder.</li>
           <li>Conduz a reunião semanal junto com o gestor.</li>
         </ul>
         <div class="vdiv-l">Indicadores</div>
-        <p>Clientes reativados no mês, faturamento da reativação, cumprimento do calendário do time.</p>
+        <p>Clientes reativados no mês (inativos e base fria), faturamento da reativação, cumprimento do calendário do time.</p>
       </div>
       <div style="--vc:var(--jess,#7a4fd6)">
-        <div class="vdiv-h"><span class="av" style="background:#7a4fd6">J</span><div><b>Jessica</b><small>Canais de entrada e base fria</small></div></div>
+        <div class="vdiv-h"><span class="av" style="background:#7a4fd6">J</span><div><b>Jessica</b><small>Canais de entrada · clientes novos</small></div></div>
         <div class="vdiv-l">Responsável por</div>
-        <div class="tags"><span class="tag" style="background:#f2edfc;color:#7a4fd6">Tráfego pago</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Grupo VIP</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Instagram</span><span class="tag inativo">Base fria</span></div>
+        <div class="tags"><span class="tag" style="background:#f2edfc;color:#7a4fd6">Tráfego pago</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Grupo VIP</span><span class="tag" style="background:#f2edfc;color:#7a4fd6">Instagram</span></div>
         <ul>
           <li>Atender todo lead que chega por tráfego pago, grupo VIP e Instagram, e cadastrar no sistema como lead com o canal de entrada.</li>
           <li>Conduzir o lead até a <b>primeira compra</b>: qualificar se é atacado ou varejo e acompanhar toda semana.</li>
-          <li>Base fria (18 meses ou mais sem comprar e ticket abaixo de R$ 500): apresentar novidade e confirmar o perfil a cada 2 meses.</li>
           <li>Depois da primeira compra, o cliente entra na base ativa do Yuri.</li>
         </ul>
         <div class="vdiv-l">Indicadores</div>
-        <p>Leads atendidos por canal, primeiras compras no mês, clientes da base fria reativados.</p>
+        <p>Leads atendidos por canal, primeiras compras no mês, faturamento das primeiras compras.</p>
       </div>
     </div>
-    <div class="rule-box"><b>Passagem de cliente:</b> lead que compra vai para o Yuri · ativo com R$ 1,5 mil+ de histórico que vira inativo vai para o Alan · inativo reativado volta para o Yuri · inativo há 18 meses ou mais com ticket abaixo de R$ 500 vai para a Jessica. Transferência fora dessa regra só pelo gestor, na ficha do cliente.</div>
+    <div class="rule-box"><b>Passagem de cliente:</b> lead que compra vai para o Yuri · ativo com R$ 1,5 mil+ de histórico que vira inativo vai para o Alan · inativo reativado volta para o Yuri · inativo há 18 meses ou mais com ticket abaixo de R$ 500 (base fria) também fica com o Alan · a Jessica fica só com os leads dos canais de entrada. Transferência fora dessa regra só pelo gestor, na ficha do cliente.</div>
   </div>
 
   <div class="card">
@@ -876,7 +876,7 @@ const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n] |
 
 
 /* ═══════════ USUÁRIOS ═══════════ */
-const PAPEL = {Yuri:'Vendedor principal', Alan:'Vendedor líder · reativação', Jessica:'Canais novos e base fria'};
+const PAPEL = {Yuri:'Vendedor principal', Alan:'Vendedor líder · reativação', Jessica:'Canais de entrada'};
 const VENDS = ['Yuri', 'Alan', 'Jessica'];
 const VNOME = {Yuri:'Yuri', Alan:'Alan Braga', Jessica:'Jessica', Jonas:'Jonas'};
 const VCOR = {Yuri:'#2f5bd3', Alan:'#2b2b2b', Jessica:'#7a4fd6', Jonas:'#e02c28'};

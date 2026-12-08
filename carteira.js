@@ -60,7 +60,7 @@ function derivar({base, leads, uploads, extra, ref}) {
     else { c.ms = cur - c.last; const a = c.ms - c.ci; c.st = a <= 0 ? 'ativo' : a === 1 ? 'atencao' : 'inativo'; c.fria = c.st === 'inativo' && c.ms >= 18 && c.tk < 500; }
     const ex = extra[c.id] || {};
     c.tel = ex.telefone || c.telL || ''; c.obs = ex.obs || '';
-    c.donoAuto = c.st === 'lead' ? 'Jessica' : c.fria ? 'Jessica' : (c.st === 'inativo' && c.r >= 1500) ? 'Alan' : 'Yuri';
+    c.donoAuto = c.st === 'lead' ? 'Jessica' : c.fria ? 'Alan' : (c.st === 'inativo' && c.r >= 1500) ? 'Alan' : 'Yuri';
     c.dono = VENDS.includes(ex.dono) ? ex.dono : c.donoAuto;
   });
   return {CL:out, DATAM:cur};
@@ -76,6 +76,7 @@ function prioridade(c) {
     return null;
   }
   if (c.dono === 'Alan') {
+    if (c.fria) return [3, 'Base fria: apresentar novidade e confirmar se o perfil é atacado ou varejo'];
     if (c.st === 'inativo') return c.r >= 5000 ? [1, 'Inativo de alto valor: oferta exclusiva ou condição diferenciada'] : [2, 'Inativo de médio valor: WhatsApp com novidade ou lookbook'];
     if (c.st === 'atencao') return [1, 'Passou do ciclo: contato obrigatório'];
     if (c.st === 'ativo' && c.ms >= c.ci) return [2, 'No ciclo: compra esperada este mês'];
