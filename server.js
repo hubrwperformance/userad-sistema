@@ -177,6 +177,17 @@ async function api(req, res, url) {
     db.prepare('DELETE FROM sessoes WHERE email = ?').run(email); db.prepare('DELETE FROM usuarios WHERE email = ?').run(email);
     return send(res, 200, {ok: true});
   }
+  /* dar ou tirar acesso de gestor; quem é vendedor continua com a própria carteira */
+  if ((mu = p.match(/^\/api\/usuarios\/([^/]+)\/papel$/)) && m === 'POST') {
+    if (u.papel !== 'admin') return bad(res, 403, 'só o gestor');
+    const email = decodeURIComponent(mu[1]).toLowerCase(), alvo = db.prepare('SELECT * FROM usuarios WHERE email = ?').get(email), b = await readBody(req);
+    if (!alvo) return bad(res, 404, 'usuário não encontrado');
+    if (email === u.email) return bad(res, 400, 'você não pode mudar o próprio acesso');
+    const papel = b.papel === 'admin' ? 'admin' : 'vendedor';
+    if (papel === 'vendedor' && !VENDS.includes(alvo.vend)) return bad(res, 400, 'esse usuário não tem carteira de vendedor');
+    db.prepare('UPDATE usuarios SET papel = ? WHERE email = ?').run(papel, email); db.prepare('DELETE FROM sessoes WHERE email = ?').run(email);
+    return send(res, 200, {ok: true});
+  }
   if ((mu = p.match(/^\/api\/usuarios\/([^/]+)\/(senha|ativo)$/)) && m === 'POST') {
     if (u.papel !== 'admin') return bad(res, 403, 'só o gestor');
     const email = decodeURIComponent(mu[1]).toLowerCase(), alvo = db.prepare('SELECT * FROM usuarios WHERE email = ?').get(email);

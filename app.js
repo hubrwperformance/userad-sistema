@@ -111,7 +111,7 @@ function buildNav() {
   const N = isAdmin() ? NAV_ADMIN : NAV_V, v = myV();
   $('#nav').innerHTML = N.map(p => p.g ? `<div class="nav-g">${p.g}</div>` : `<button type="button" class="nav-i" data-p="${p.id}">${ic(p.i)}<span>${esc(p.l)}</span><span class="cnt" data-cnt="${p.id}"></span></button>`).join('');
   if (isLider()) { const e = $('[data-p="tarefas"] span'); if (e) e.textContent = 'Tarefas do time'; }
-  $('#me').innerHTML = `<span class="av" style="background:${VCOR[ME.vend] || '#e02c28'}">${esc((ME.nome || '?')[0])}</span><div><b>${esc(ME.nome)}</b><span>${esc(isAdmin() ? 'Gestor · todos os vendedores' : PAPEL[ME.vend] || '')}</span></div>`;
+  $('#me').innerHTML = `<span class="av" style="background:${VCOR[ME.vend] || '#e02c28'}">${esc((ME.nome || '?')[0])}</span><div><b>${esc(ME.nome)}</b><span>${esc(isAdmin() ? (ME.vend ? 'Gestor · também vende (' + VNOME[ME.vend] + ')' : 'Gestor · todos os vendedores') : PAPEL[ME.vend] || '')}</span></div>`;
   updCounts();
 }
 function updCounts() {
@@ -589,8 +589,8 @@ V.equipe = () => {
         <button class="btn pri" type="button" id="eq-add">Adicionar</button></div>
       <div class="err" id="eq-err"></div><div class="kpi-s">O sistema gera uma senha temporária. Passe para a pessoa; ela troca em "Senha", no menu.</div></div>`
     + (EQ ? `<div class="tw"><div class="tscroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Acesso</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${lst.map(u => `<tr><td><strong>${esc(u.nome)}</strong></td><td>${esc(u.email)}</td><td>${u.papel === 'admin' ? '<span class="tag">Gestor</span>' : vTag(u.vend)}</td><td>${u.ativo ? '<span class="tag ativo">Ativo</span>' : '<span class="tag inativo">Desativado</span>'}</td>
-        <td class="r" style="white-space:nowrap"><button class="btn sm" type="button" data-eqpw="${esc(u.email)}">Nova senha</button> ${u.email !== ME.email ? `<button class="btn sm" type="button" data-eqat="${esc(u.email)}" data-v="${u.ativo ? 0 : 1}">${u.ativo ? 'Desativar' : 'Reativar'}</button> <button class="btn sm" type="button" data-eqdel="${esc(u.email)}">Excluir</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="empty">Carregando…</div>');
+      ${lst.map(u => `<tr><td><strong>${esc(u.nome)}</strong></td><td>${esc(u.email)}</td><td>${u.papel === 'admin' ? '<span class="tag">Gestor</span>' : ''} ${u.vend ? vTag(u.vend) : ''}</td><td>${u.ativo ? '<span class="tag ativo">Ativo</span>' : '<span class="tag inativo">Desativado</span>'}</td>
+        <td class="r" style="white-space:nowrap"><button class="btn sm" type="button" data-eqpw="${esc(u.email)}">Nova senha</button> ${u.email !== ME.email ? `<button class="btn sm" type="button" data-eqat="${esc(u.email)}" data-v="${u.ativo ? 0 : 1}">${u.ativo ? 'Desativar' : 'Reativar'}</button> ${u.vend ? `<button class="btn sm" type="button" data-eqpa="${esc(u.email)}" data-v="${u.papel === 'admin' ? 'vendedor' : 'admin'}">${u.papel === 'admin' ? 'Tirar acesso de gestor' : 'Dar acesso de gestor'}</button> ` : ''}<button class="btn sm" type="button" data-eqdel="${esc(u.email)}">Excluir</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : '<div class="empty">Carregando…</div>');
 };
 async function loadEq() { try { EQ = await API('/api/usuarios'); } catch (e) { EQ = []; } if (CUR === 'equipe') render(); }
 B.equipe = () => {
@@ -602,6 +602,7 @@ B.equipe = () => {
   };
   $$('[data-eqpw]').forEach(b => b.onclick = async () => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar'; b.classList.add('red'); return; } try { const r = await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqpw) + '/senha', {method:'POST'}); EQMSG = `Nova senha temporária de <b>${esc(b.dataset.eqpw)}</b>: <b style="font-family:monospace;font-size:15px">${esc(r.senhaTemporaria)}</b>. A senha antiga deixou de funcionar.`; render(); } catch (e) { toast(cap(e.message)); } });
   $$('[data-eqdel]').forEach(b => b.onclick = async () => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar exclusão'; b.classList.add('red'); return; } try { await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqdel), {method:'DELETE'}); EQ = null; EQMSG = `Acesso de <b>${esc(b.dataset.eqdel)}</b> excluído. As ligações registradas continuam no histórico.`; loadEq(); } catch (e) { toast(cap(e.message)); } });
+  $$('[data-eqpa]').forEach(b => b.onclick = async () => { try { await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqpa) + '/papel', {method:'POST', body:JSON.stringify({papel:b.dataset.v})}); EQ = null; EQMSG = `Acesso de <b>${esc(b.dataset.eqpa)}</b> alterado. A pessoa precisa entrar de novo no sistema.`; loadEq(); } catch (e) { toast(cap(e.message)); } });
   $$('[data-eqat]').forEach(b => b.onclick = async () => { try { await API('/api/usuarios/' + encodeURIComponent(b.dataset.eqat) + '/ativo', {method:'POST', body:JSON.stringify({ativo:b.dataset.v === '1'})}); EQ = null; EQMSG = ''; loadEq(); } catch (e) { toast(cap(e.message)); } });
 };
 const cap = s => { s = String(s || 'Erro'); return s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.'); };
@@ -609,7 +610,8 @@ const cap = s => { s = String(s || 'Erro'); return s[0].toUpperCase() + s.slice(
 /* ═══════════ LOGIN ═══════════ */
 let SETUP = false;
 function enter(u) {
-  ME = u; $('#login').classList.add('hide'); $('#login-err').textContent = ''; $('#pwd').value = '';
+  ME = u; if (u.vend && VENDS.includes(u.vend)) { VSEL = u.vend; CAL.v = u.vend; }   /* gestor que também vende abre na própria carteira */
+  $('#login').classList.add('hide'); $('#login-err').textContent = ''; $('#pwd').value = '';
   buildNav(); go(isAdmin() ? 'dash' : 'hoje');
   if (!DB) connect();
 }
