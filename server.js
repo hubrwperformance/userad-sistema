@@ -44,7 +44,9 @@ function readBody(req, limit = 4 * 1024 * 1024) {
 }
 function cookies(req) { const o = {}; (req.headers.cookie || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) o[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); }); return o; }
 const sessCookie = (tok, maxAge) => `userad_s=${tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${SECURE ? '; Secure' : ''}`;
-const pubUser = u => u && {email: u.email, nome: u.nome, vend: u.vend, papel: u.papel, ativo: !!u.ativo};
+/* vendedor líder: vê as tarefas de todo o time (só leitura nas dos outros) */
+const LIDERES = new Set(['Alan']);
+const pubUser = u => u && {email: u.email, nome: u.nome, vend: u.vend, papel: u.papel, ativo: !!u.ativo, lider: u.papel !== 'admin' && LIDERES.has(u.vend)};
 function userFrom(req) {
   const t = cookies(req).userad_s; if (!t) return null;
   const s = db.prepare('SELECT email, expira FROM sessoes WHERE token = ?').get(t);
@@ -83,6 +85,7 @@ const docId = (col, id) => col === 'clientes_base' ? 'b' + id : col === 'leads' 
 function visivel(u, col, row) {
   if (u.papel === 'admin') return row;
   const v = u.vend;
+  if (col === 'tarefas' && LIDERES.has(v)) return row;
   if (col === 'contatos' || col === 'tarefas') return row.data.vend === v ? row : null;
   if (col === 'clientes_base' || col === 'leads' || col === 'clientes_extra') return carteira().dono.get(docId(col, row.id)) === v ? row : null;
   if (col === 'uploads') { const ns = carteira().nomes[v]; return {id: row.id, data: {...row.data, linhas: (row.data.linhas || []).filter(l => ns.has(Carteira.norm(l.n)))}}; }

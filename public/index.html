@@ -901,6 +901,7 @@ let DATAM = 0;            // último mês com vendas carregadas
 let DB = null, CANW = true, DBSTATE = 'loading';
 const isAdmin = () => !!ME && ME.papel === 'admin';
 const myV = () => ME ? (ME.vend || 'Jonas') : null;
+const isLider = () => !!ME && !!ME.lider;
 
 /* ═══════════ DERIVAÇÃO ═══════════ */
 function derive() {
@@ -958,6 +959,7 @@ let CUR = 'hoje', VSEL = 'Yuri';
 function buildNav() {
   const N = isAdmin() ? NAV_ADMIN : NAV_V, v = myV();
   $('#nav').innerHTML = N.map(p => p.g ? `<div class="nav-g">${p.g}</div>` : `<button type="button" class="nav-i" data-p="${p.id}">${ic(p.i)}<span>${esc(p.l)}</span><span class="cnt" data-cnt="${p.id}"></span></button>`).join('');
+  if (isLider()) { const e = $('[data-p="tarefas"] span'); if (e) e.textContent = 'Tarefas do time'; }
   $('#me').innerHTML = `<span class="av" style="background:${VCOR[ME.vend] || '#e02c28'}">${esc((ME.nome || '?')[0])}</span><div><b>${esc(ME.nome)}</b><span>${esc(isAdmin() ? 'Gestor · todos os vendedores' : PAPEL[ME.vend] || '')}</span></div>`;
   updCounts();
 }
@@ -1022,6 +1024,10 @@ function contatoHTML(x, showCli = true) {
 }
 function tarefaHTML(t) {
   const c = BYID[t.cid], late = t.data < TODAY();
+  /* tarefa de outro vendedor vista pelo líder: só consulta */
+  if (!isAdmin() && t.vend !== myV()) return `<div class="item ${late ? 'u' : 'b'}"><div class="it-top"><div class="it-main"><div class="it-n" style="cursor:default">${esc(t.n || (c && c.n) || 'Cliente')}</div>
+    <div class="tags" style="margin-top:6px"><span class="tag ${late ? 'inativo' : ''}">${late ? 'Atrasada · ' : ''}${dm(t.data)}</span>${vTag(t.vend)}</div></div></div>
+    <div class="it-why"><b>Tarefa:</b> ${esc(t.nota || 'Ligar para o cliente')}</div></div>`;
   return `<div class="item ${late ? 'u' : 'b'}"><div class="it-top"><div class="it-main"><div class="it-n" data-open="${esc(t.cid)}">${esc(c ? c.n : t.n)}</div>
     <div class="tags" style="margin-top:6px"><span class="tag ${late ? 'inativo' : ''}">${late ? 'Atrasada · ' : ''}${dm(t.data)}</span>${vTag(t.vend)}${c ? stTag(c) : ''}${c && c.tel ? `<span class="tag mut">${esc(c.tel)}</span>` : ''}</div></div>
     <div class="it-val"><b>${c && c.st !== 'lead' ? brl(c.r) : '—'}</b><small>histórico</small></div></div>
@@ -1162,10 +1168,10 @@ B.calendario = () => {
 /* ═══════════ TAREFAS ═══════════ */
 let TV = '';
 V.tarefas = () => {
-  const hoje = TODAY(), all = TAREFAS.filter(t => t.status === 'aberta' && (isAdmin() ? (!TV || t.vend === TV) : t.vend === myV())).sort((a, b) => a.data.localeCompare(b.data));
+  const todos = isAdmin() || isLider(), hoje = TODAY(), all = TAREFAS.filter(t => t.status === 'aberta' && (todos ? (!TV || t.vend === TV) : t.vend === myV())).sort((a, b) => a.data.localeCompare(b.data));
   const late = all.filter(t => t.data < hoje), td = all.filter(t => t.data === hoje), nx = all.filter(t => t.data > hoje);
   const blk = (t, tag, xs, emp) => `<div class="grp">${t} <span class="tag ${tag}">${xs.length}</span></div>` + (xs.length ? `<div class="tlist">${xs.map(tarefaHTML).join('')}</div>` : `<div class="empty">${emp}</div>`);
-  return head(isAdmin() ? 'Tarefas' : 'Minhas tarefas', 'Ligações agendadas a partir dos feedbacks') + (isAdmin() ? `<div class="bar">${vendSel('t-v', TV, true)}</div>` : '')
+  return head(isAdmin() ? 'Tarefas' : isLider() ? 'Tarefas do time' : 'Minhas tarefas', isLider() ? 'Você vê as tarefas de todos os vendedores; registra e remarca só as suas' : 'Ligações agendadas a partir dos feedbacks') + (todos ? `<div class="bar">${vendSel('t-v', TV, true)}</div>` : '')
     + blk('Atrasadas', 'inativo', late, 'Nenhuma tarefa atrasada.') + blk('Hoje', 'atencao', td, 'Nada agendado para hoje.') + blk('Próximas', '', nx, 'Nenhuma tarefa futura.');
 };
 B.tarefas = () => bindSeg('t-v', v => { TV = v; render(); });
